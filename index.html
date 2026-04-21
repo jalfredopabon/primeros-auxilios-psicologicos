@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primeros Auxilios Psicológicos (CENS)</title>
+    <!-- Fuentes Impeccable -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Confeti / Mermaid -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js"></script>
+
+    <style>
+        /* === SISTEMA DE DISEÑO "IMPECCABLE" === */
+        :root {
+            --bg-color: #0B0C10; /* Dark premium */
+            --surface: #1F2833;
+            --surface-glass: rgba(31, 40, 51, 0.7);
+            --primary: #45A29E;
+            --primary-glow: rgba(69, 162, 158, 0.4);
+            --secondary: #66FCF1;
+            --text-main: #FFFFFF;
+            --text-muted: #C5C6C7;
+            --danger: #FF4136;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* --- CONTENEDOR MAESTRO --- */
+        .app-container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+        /* --- HEADER & NAVEGACIÓN --- */
+        .app-header { text-align: center; margin-bottom: 2rem; }
+        .logo-img { height: 60px; margin-bottom: 1rem; }
+        .main-title { font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.2rem; }
+        .sub-title { color: var(--text-muted); font-size: 1.1rem; }
+
+        .tab-bar {
+            display: flex;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tab-btn {
+            flex: 1; background: transparent; border: none; color: var(--text-muted);
+            padding: 12px 10px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: 0.3s;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.1); }
+        .tab-btn.active {
+            background: var(--primary); color: #fff;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        /* Módulos */
+        .module { display: none; margin-bottom: 3rem; animation: fadeIn 0.5s ease; }
+        .module.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .glass-card {
+            background: var(--surface-glass); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        h2.section-title { color: var(--secondary); margin-bottom: 1.5rem; font-size: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;}
+
+        /* --- MÓDULO 1: BIBLIOTECA AUDIO/TEXTO --- */
+        .custom-audio-player { width: 100%; border-radius: 50px; outline: none; margin-bottom: 2rem; }
+        .protocol-text h3 { color: var(--primary); margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .protocol-text ul { padding-left: 1.5rem; color: var(--text-muted); margin-bottom: 1rem;}
+        .protocol-text li { margin-bottom: 0.5rem; }
+
+        /* --- MÓDULO 2: ENTRENAMIENTO --- */
+        .flashcard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .flashcard { background: transparent; height: 180px; perspective: 1000px; cursor: pointer; }
+        .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; border-radius: 16px; padding: 1.5rem;
+            background: var(--surface); border: 1px solid rgba(255,255,255,0.05);
+        }
+        .flashcard-front h3 { font-size: 1.2rem; color: #fff; }
+        .flashcard-front .hint { font-size: 0.8rem; color: var(--primary); margin-top: 10px; }
+        .flashcard-back { background: linear-gradient(135deg, rgba(69, 162, 158, 0.15), var(--surface)); border-color: var(--primary); transform: rotateY(180deg); }
+        .flashcard-back p { font-size: 0.95rem; color: #ddd; }
+
+        /* Test & Progreso */
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 2rem; overflow: hidden;}
+        .progress-bar-fill { height: 100%; background: var(--secondary); width: 0%; transition: width 0.4s ease; }
+        
+        .quiz-question { font-size: 1.2rem; margin-bottom: 1.5rem; font-weight: 500; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        
+        /* Botones Globales */
+        .btn { padding: 14px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 1rem; width: 100%; }
+        .btn-option { background: var(--surface); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); text-align: left; }
+        .btn-option:hover { background: rgba(255,255,255,0.05); }
+        .btn-option:disabled { cursor: not-allowed; opacity: 0.8;}
+        .btn-next { background: var(--primary); color: #fff; box-shadow: 0 4px 10px var(--primary-glow); margin-top: 1rem; text-align: center; }
+        
+        .feedback { margin-top: 1rem; font-weight: bold; text-align: center; }
+
+        /* Resultado Final Test */
+        .result-view { text-align: center; }
+        .result-icon { font-size: 4rem; margin-bottom: 0.5rem; }
+        .result-rank { color: var(--secondary); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .result-score { font-size: 3.5rem; font-weight: 800; }
+        .result-msg { color: var(--text-muted); margin-bottom: 2rem; }
+        .badge { display: inline-block; padding: 5px 15px; border-radius: 30px; border: 1px solid var(--primary); color: var(--primary); font-size: 0.8rem; letter-spacing: 1px; font-weight: bold;}
+
+        /* --- MÓDULO 3: RUTA (WIZARD & MERMAID) --- */
+        .wizard-step-title { font-size: 1.3rem; margin-bottom: 1rem; color: #fff; }
+        .wizard-step-desc { margin-bottom: 1.5rem; color: var(--text-muted); }
+        .wizard-btn-group { display: flex; gap: 1rem; }
+        .wizard-btn-group .btn { flex: 1; text-align: center; }
+        .btn-danger { background: var(--danger); color: white; display: block; text-decoration: none; text-align: center; margin-top: 2rem; margin-bottom: 2rem; }
+        
+        .mermaid { background: transparent; padding: 1rem; border-radius: 12px; overflow-x: auto; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="app-header">
+            <img src="logo-cens.svg" alt="Logo CENS" class="logo-img" onerror="this.style.display='none'">
+            <h1 class="main-title">Primeros Auxilios Psicológicos</h1>
+            <p class="sub-title">Protocolo de Intervención y Entrenamiento PAP</p>
+        </header>
+
+        <!-- TABS -->
+        <nav class="tab-bar">
+            <button class="tab-btn active" onclick="openModule('mod-biblioteca', this)">📖 Biblioteca</button>
+            <button class="tab-btn" onclick="openModule('mod-entrenamiento', this)">🎓 Entrenamiento</button>
+            <button class="tab-btn" onclick="openModule('mod-ruta', this)">🚨 Ruta PAP</button>
+        </nav>
+
+        <!-- ============================================== -->
+        <!-- MÓDULO 1: BIBLIOTECA DE ESTUDIO                -->
+        <!-- ============================================== -->
+        <div id="mod-biblioteca" class="module active">
+            <div class="glass-card">
+                <h2 class="section-title">Resumen en Audio (Podcast)</h2>
+                <audio controls class="custom-audio-player">
+                    <source src="pap-podcast-cens.m4a" type="audio/mp4">
+                    Tu navegador no soporta el elemento de audio.
+                </audio>
+                
+                <h2 class="section-title" style="margin-top:2rem;">Lectura del Protocolo</h2>
+                <div class="protocol-text">
+                    <h3>¿Qué es el Programa Primeros Auxilios Psicológicos (PAP)?</h3>
+                    <p>Es una intervención psicológica básica centrada en respuestas emocionales, cuyo objetivo es reducir el estrés e impacto temporal de la reacción generada de un evento adverso no esperado, facilitando las decisiones y su posible adaptación. No son una intervención psicológica ni un reemplazo del tratamiento.</p>
+
+                    <h3>A Quién va Dirigido</h3>
+                    <p>El alcance del programa comprende los colaboradores de la empresa que experimentan eventos estresantes durante el desarrollo de sus actividades.</p>
+
+                    <h3>Principios de Acción de la OMS</h3>
+                    <ul>
+                        <li><strong>Prepararse:</strong> Conocer las redes de apoyo e identificar posibles riesgos en la situación.</li>
+                        <li><strong>Observar 👀:</strong> Comprobar la seguridad, identificar necesidades básicas o si el reaccionar del colaborador es riesgoso física o psicológicamente.</li>
+                        <li><strong>Escuchar 👂:</strong> Acercarse a la persona que puede necesitar asistencia, preguntar sobre sus necesidades o preocupaciones y ayudarle a tranquilizarse.</li>
+                        <li><strong>Conectar 🤝:</strong> Brindar apoyo para vincular redes de contacto para la superación de la crisis emocionales de los trabajadores (compañero, familiar o si requiere remitir a urgencias y a la ARL / EPS).</li>
+                    </ul>
+
+                    <h3>Paso a Paso de la Intervención</h3>
+                    <ul>
+                        <li><strong>1er Contacto:</strong> Buscar el tiempo y espacio ideal, informar quién es usted, pedir permiso, garantizar confidencialidad (Aislarlos de terceros).</li>
+                        <li><strong>2do Medidas Básicas:</strong> Garantizar la seguridad, protección física y emocional de la persona.</li>
+                        <li><strong>3ero Recolección de Datos:</strong> Escuchar y explorar. En esta fase hay que indagar por la narrativa del suceso: ¿Qué pasó?, ¿Cuándo?</li>
+                        <li><strong>4to Estabilización Emocional:</strong> Normalizar emociones ("Es normal sentirse así"), usar técnicas de respiración (ej. 4-7-8).</li>
+                        <li><strong>Autocuidado Brigadista:</strong> El profesional requerirá hacer su propio "Debriefing" (proceso normal de decantación) o catarsis por la alta carga emocional absorbida. Importante la rotación.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MÓDULO 2: ENTRENAMIENTO                        -->
+        <!-- ============================================== -->
+        <div id="mod-entrenamiento" class="module">
+            
+            <h2 class="section-title">Flashcards de Conceptos</h2>
+            <div class="flashcard-grid">
+                <!-- Tarjeta 1 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>¿Qué NO son los PAP?</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>No son una intervención psiquiátrica ni terapia psicológica profunda, no medican ni analizan infancias.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 2 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Principio: Observar 👀</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>Antes de acercarse: comprobar seguridad y analizar si hay un riesgo físico inminente o hemorragias.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 3 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Principio: Escuchar 👂</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>No forzar a hablar. Preguntar sobre necesidades y permitir el llanto o el silencio sin interrupción.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 4 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Principio: Conectar 🤝</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>Ser el puente visual contactando a familiares directos, superiores, o activando canales como EPS/ARL.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 5 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Técnica 4-7-8 🫁</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>Ideal para estabilizar el ritmo cardíaco: Inhala 4 seg, Retén 7 seg, Exhala lentamente por 8 seg.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 6 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Frases a Evitar 🚫</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>"Pudo haber sido peor", "No llores, tienes que ser fuerte", "El tiempo lo cura todo". Invalida su dolor.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 7 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Frases Recomendadas ✅</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>"Aquí estoy, estoy para apoyarte", "¿En qué puedo facilitarte las cosas ahora mismo?"</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 8 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>El Espacio Ideal 🏢</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>Retirar a la persona del sitio de impacto o lugar expuesto. Buscar un cuarto privado garantizando confidencialidad.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 9 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Derivación IPS 🏥</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>Obligatoria si hay intento/ideación suicida directa, autolesiones graves o agitación psicomotora violenta incontrolable.</p></div>
+                    </div>
+                </div>
+                <!-- Tarjeta 10 -->
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front"><h3>Autocuidado Brigadista 🛡️</h3><span class="hint">Click para voltear</span></div>
+                        <div class="flashcard-back"><p>Nadie da lo que no tiene. Rotar intervenciones. Hacer descarga emocional ("debriefing") tras un evento fuerte.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Interactivo -->
+            <div class="glass-card" id="quiz-wrapper">
+                <h2 class="section-title">Test de Validación PAP</h2>
+                <p style="margin-bottom: 10px; color: var(--text-muted);" id="quiz-counter">Pregunta 1 de 10</p>
+                
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+                </div>
+
+                <div id="quiz-container">
+                    <div class="quiz-question" id="quiz-q-text">Cargando...</div>
+                    <div class="quiz-options" id="quiz-options-box"></div>
+                    <p class="feedback" id="quiz-feedback"></p>
+                    <button class="btn btn-next" id="quiz-next-btn" style="display:none;" onclick="loadNextQuestion()">Siguiente</button>
+                </div>
+                
+                <!-- Resultados (Ocultos inicialmente) -->
+                <div id="quiz-result" class="result-view" style="display:none;">
+                    <div class="result-icon" id="res-icon">🏆</div>
+                    <h3 class="result-rank" id="res-rank">Rango</h3>
+                    <div class="result-score" id="res-score">10/10</div>
+                    <p class="result-msg" id="res-msg">Mensaje</p>
+                    <div class="badge">Validado por CENS PAP</div>
+                    <br>
+                    <button class="btn btn-next" onclick="resetQuiz()" style="max-width: 200px; margin: 0 auto; margin-top:20px;">Repetir Prueba</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MÓDULO 3: RUTA (ASISTENTE Y FLUJOGRAMA)        -->
+        <!-- ============================================== -->
+        <div id="mod-ruta" class="module">
+            
+            <h2 class="section-title">Asistente Paso a Paso (Copiloto)</h2>
+            <div class="glass-card">
+                <div id="wizard-container" style="transition: opacity 0.3s ease;">
+                    <h3 class="wizard-step-title" id="wiz-title">Paso 1: Evaluando...</h3>
+                    <p class="wizard-step-desc" id="wiz-desc">Cargando contenido del asistente.</p>
+                    <div class="wizard-btn-group" id="wiz-btns"></div>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top:3rem;">Mapa del Protocolo (Mermaid)</h2>
+            <div class="glass-card" style="padding:1rem;">
+                <p style="text-align:center; font-size: 0.9rem; margin-bottom:1rem; color:var(--text-muted);">El mapa visual se renderiza automáticamente a continuación.</p>
+                <div class="mermaid">
+                    flowchart TD
+                    A[Contacto Trabajador y CENS] --> B{Requiere hacer evaluación?}
+                    B -- Sí --> C[Evaluación Inicial Psicología]
+                    B -- No --> D[Flexible, volver más tarde]
+                    C --> E{Se identificó factor fuerte?}
+                    E -- No --> F[Contención Inicial CENS Interna]
+                    F --> G[Reincorporación]
+                    E -- Sí --> H[Derivación / Atención por Especialistas IPS]
+                    H --> I{Recomendación Emitida por IPS?}
+                    I -- No --> J[Seguimiento de Recomendación]
+                    J --> H
+                    I -- Sí --> K[Reintegración y Plan]
+                    G --> L[Seguimiento por Módulo Psicosocial]
+                    K --> L
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 2rem; margin-bottom: 2rem;">
+                <a href="https://wa.me/573112386438" target="_blank" class="btn btn-danger" style="margin:0;">🚨 MODO PÁNICO: CONTACTAR VÍA WHATSAPP 🚨</a>
+                <a href="mailto:brigadasaludmental@cens.com.co" class="btn" style="background: var(--surface); color: var(--text-main); border: 1px solid var(--primary); text-align: center; text-decoration: none;">✉️ REPORTAR CASO POR CORREO ELECTRÓNICO</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
+    <script>
+        // === 1. TABS: NAVEGACIÓN ===
+        function openModule(moduleId, btnElement) {
+            document.querySelectorAll('.module').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(moduleId).classList.add('active');
+            btnElement.classList.add('active');
+            
+            // Iniciar renders especiales según pestaña
+            if(moduleId === 'mod-ruta' && typeof mermaid !== 'undefined') {
+                mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+            }
+        }
+
+        // === 2. LÓGICA DEL TEST ===
+        const qaData = [
+            { q: "¿Principal objetivo de los PAP?", o: ["Diagnosticar mentalmente", "Brindar apoyo inmediato y reducir angustia", "Evacuar a las personas en camilla"], c:1 },
+            { q: "Criterio N°1 antes de acercarse (Principio: Observar)", o: ["Mirar qué síntomas tiene", "Comprobar la seguridad del lugar y riesgos físicos", "Sacar la libreta de apuntes"], c:1 },
+            { q: "¿Frase que NORMALIZA la reacción en PAP?", o: ["Es normal sentirse así después de lo qué pasó", "Cálmate de una vez", "Pudo haber sido mucho peor"], c:0 },
+            { q: "Técnica de respiración recomendada (Estabilización)", o: ["Sostener respiración 30s", "Respirar rápido", "Técnica 4-7-8"], c:2 },
+            { q: "Si la persona rechaza tu ayuda inicialmente...", o: ["La obligas", "Vuelves a intentar en 1 hora respetando espacio", "Te ofendes"], c:1 },
+            { q: "¿Qué significa el Principio de 'Conectar'?", o: ["Conectar equipos", "Facilitar red de apoyo (familia, superiores, ARL)", "Compartir en redes sociales"], c:1 },
+            { q: "¿Quiénes pueden aplicar PAP?", o: ["Psiquiatras únicamente", "Sólo enfermeros", "Cualquier persona capacitada como Brigadista"], c:2 },
+            { q: "Frase prohibida en intervención:", o: ["Aquí estoy para apoyarte", "No llores, tienes que ser fuerte", "Me quedaré contigo"], c:1 },
+            { q: "Motivo para derivar URGENTE a IPS de salud mental", o: ["La persona llora silenciosamente", "La persona manifiesta intenciones de suicidio inmediatas", "La persona no te quiere hablar hoy"], c:1 },
+            { q: "¿Por qué el 'Autocuidado' del brigadista es el paso final?", o: ["Porque absorben carga emocional y deben hacer catarsis (Debriefing)", "Para que la empresa les pague", "No es importante"], c:0 }
+        ];
+
+        let indexQ = 0, puntaje = 0;
+
+        function loadQuestion() {
+            if(indexQ >= qaData.length) { showResults(); return; }
+            
+            document.getElementById('quiz-counter').innerText = `Pregunta ${indexQ + 1} de ${qaData.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${(indexQ / qaData.length) * 100}%`;
+            document.getElementById('quiz-q-text').innerText = qaData[indexQ].q;
+            
+            const box = document.getElementById('quiz-options-box');
+            box.innerHTML = '';
+            document.getElementById('quiz-feedback').innerText = '';
+            document.getElementById('quiz-next-btn').style.display = 'none';
+
+            qaData[indexQ].o.forEach((opt, idx) => {
+                let btn = document.createElement('button');
+                btn.className = 'btn btn-option';
+                btn.innerText = opt;
+                btn.onclick = () => verifiAns(idx, btn);
+                box.appendChild(btn);
+            });
+        }
+
+        function verifiAns(selected, btnHTML) {
+            let optionsBtns = document.getElementById('quiz-options-box').children;
+            for(let b of optionsBtns) b.disabled = true; // Block clicks
+
+            let correctIdx = qaData[indexQ].c;
+            let fb = document.getElementById('quiz-feedback');
+
+            if(selected === correctIdx) {
+                btnHTML.style.borderColor = '#45A29E'; btnHTML.style.color = '#45A29E';
+                fb.innerText = "¡Correcto! ✔️"; fb.style.color = '#45A29E';
+                puntaje++;
+            } else {
+                btnHTML.style.borderColor = '#FF4136'; btnHTML.style.color = '#FF4136';
+                optionsBtns[correctIdx].style.borderColor = '#45A29E';
+                fb.innerText = "Incorrecto. ❌ Repasa el manual."; fb.style.color = '#FF4136';
+            }
+            document.getElementById('quiz-next-btn').style.display = 'block';
+        }
+
+        function loadNextQuestion() { indexQ++; loadQuestion(); }
+        
+        function resetQuiz() {
+            indexQ = 0; puntaje = 0;
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('quiz-result').style.display = 'none';
+            loadQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'block';
+            document.getElementById('quiz-progress-bar').style.width = '100%';
+            
+            let resObj = {};
+            if(puntaje === 10) { resObj = {r:"Maestro en Primeros Auxilios", i:"🏆", m:"¡Perfección Absoluta! Héroe de CENS.", c:"#45A29E"}; }
+            else if(puntaje >= 8) { resObj = {r:"Héroe de Apoyo PAP", i:"🟢", m:"Excelente preparación para acompañar a otros.", c:"#45A29E"}; }
+            else if(puntaje >= 5) { resObj = {r:"Brigadista en Formación", i:"🟡", m:"Buenos conceptos, un repaso más no vendría mal.", c:"#f39c12"}; }
+            else { resObj = {r:"Aprendiz de Brigadista", i:"🔴", m:"Necesitas repasar inmediatamente la Biblioteca de Estudio.", c:"#FF4136"}; }
+
+            document.getElementById('res-rank').innerText = resObj.r;
+            document.getElementById('res-rank').style.color = resObj.c;
+            document.getElementById('res-icon').innerText = resObj.i;
+            document.getElementById('res-score').innerText = `${puntaje} / 10`;
+            document.getElementById('res-msg').innerText = resObj.m;
+
+            if(puntaje >= 8) {
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#45A29E', '#66FCF1', '#FFFFFF'] });
+            }
+        }
+        
+        window.onload = loadQuestion; // Start quiz at load
+
+        // === 3. LÓGICA DEL ASISTENTE RUTA PAP (Wizard) ===
+        const wFlow = {
+            s1: { t: "Paso 1: Contacto Principal", d: "Acérquese al colaborador asegurando el entorno. Preséntese y garantice confidencialidad. ¿La persona está lista y acepta hacer una Evaluación Inicial?", o: [{t:"Sí, evaluar ahora", n:"s2"}, {t:"Aún no, rechaza", n:"s_espera"}] },
+            s_espera: { t: "Esperar y Respetar", d: "Mantenga una actitud flexible. Respete el tiempo del trabajador y vuelva a contactarlo más tarde.", o: [{t:"Reiniciar Flujo", n:"s1"}] },
+            s2: { t: "Fase de Evaluación Inicial", d: "Indague sutilmente qué sucedió. ¿Identifica afectaciones dramáticas, llanto incontrolable, riesgo físico severo o pensamientos suicidas?", o: [{t:"SÍ (Hay factores severos)", n:"s3_ips"}, {t:"NO (Llanto leve o sin riesgo)", n:"s3_inte"}] },
+            s3_ips: { t: "🛑 Derivación Inmediata IPS", d: "Se requiere ATENCIÓN POR ESPECIALISTAS (EPS/ARL). Contacte de inmediato las redes institucionales o acuda a Urgencias. ¿La persona ya fue vista por la IPS y trajo recomendaciones?", o: [{t:"SÍ, hay recomendaciones", n:"s4_plan"}, {t:"NO, está en proceso", n:"s_track_ips"}] },
+            s_track_ips: { t: "Seguimiento en Progreso", d: "Pida al colaborador (o un familiar) mantenerlo iterando sobre las actualizaciones de parte de la IPS médica.", o: [{t:"Ya regresó de IPS", n:"s3_ips"}] },
+            s3_inte: { t: "✅ Contención Interna (Brigada)", d: "Acompañe, reduzca la activación, aplique técnica 4-7-8, consuele, provea agua. El caso no amerita clínica externa.", o: [{t:"Proceder al Plan de Alta", n:"s4_plan"}] },
+            s4_plan: { t: "Reincorporación y Plan", d: "Revise si hay recomendaciones médicas y comuníquelas a Jefatura. Diseñe el plan de regreso.", o: [{t:"Pasar a Monitoreo Final", n:"s5"}] },
+            s5: { t: "Seguimiento Continuo", d: "Monitoreo por el Módulo Psicosocial, verificar asistencia y documentar en Bitácora.", o: [{t:"✅ Finalizar Ciclo", n:"s1"}] }
+        };
+
+        function drawWizard(step) {
+            let obj = wFlow[step];
+            document.getElementById('wizard-container').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('wiz-title').innerText = obj.t;
+                document.getElementById('wiz-desc').innerText = obj.d;
+                document.getElementById('wiz-btns').innerHTML = '';
+                obj.o.forEach((btnOpt, i) => {
+                    let b = document.createElement('button');
+                    b.className = i===0 ? 'btn btn-next' : 'btn btn-option';
+                    b.innerText = btnOpt.t;
+                    b.onclick = () => drawWizard(btnOpt.n);
+                    document.getElementById('wiz-btns').appendChild(b);
+                });
+                document.getElementById('wizard-container').style.opacity = 1;
+            }, 250);
+        }
+        drawWizard('s1'); // Inicializar Asistente
+
+        // Inicializar Mermaid theme ajustado al Dark Mode
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+    </script>
+</body>
+</html>
